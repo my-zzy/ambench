@@ -30,12 +30,16 @@ def main(command: str | None = None, arguments: list[str] | None = None) -> None
     parser.add_argument("--artifact-dir", type=Path, help="Directory for inference/diagnostic outputs.")
     parser.add_argument("--work-dir", type=Path, default=Path("outputs/openpi"))
     parser.add_argument("--repo-id", default=None)
-    parser.add_argument("--variant", choices=["pilot", "corrected", "multitask"], default="pilot")
+    parser.add_argument("--variant", choices=["pilot", "corrected", "multitask", "pushslider"], default="pilot")
     parser.add_argument("--pretrained-checkpoint", type=Path)
     parser.add_argument("--finetune-mode", choices=["lora", "full"], default="lora")
     parser.add_argument("--fsdp-devices", type=int, default=1)
     parser.add_argument("--num-workers", type=int, default=2)
     parser.add_argument("--synthetic-data", action="store_true", help="Smoke-test random weights and fake inputs only.")
+    parser.add_argument("--peak-lr", type=float, default=2.5e-5)
+    parser.add_argument("--end-lr", type=float, default=2.5e-6)
+    parser.add_argument("--save-interval", type=int, default=1000)
+    parser.add_argument("--keep-period", type=int, default=5000)
     args = parser.parse_args(arguments)
     if args.synthetic_data and args.command != "smoke":
         parser.error("--synthetic-data is only allowed for the bounded smoke command")
@@ -45,7 +49,8 @@ def main(command: str | None = None, arguments: list[str] | None = None) -> None
     import numpy as np
 
     ROOT = args.work_dir.expanduser().resolve()
-    DATASET = args.repo_id or (
+    DATASET = args.repo_id or ("my-zzy/pushslider_30hz_terminal_v1" if args.variant == "pushslider" else None)
+    DATASET = DATASET or (
         "my-zzy/ambench_contact3_30hz_v1"
         if args.variant == "multitask"
         else "my-zzy/pressbutton_30hz_terminal_v2" if args.variant == "corrected" else "my-zzy/pressbutton_30hz"
@@ -91,7 +96,7 @@ def main(command: str | None = None, arguments: list[str] | None = None) -> None
 
     cfg = make_config(
         work_dir=ROOT,
-        corrected=args.variant == "corrected",
+        corrected=args.variant in {"corrected", "pushslider"},
         repo_id=DATASET,
         pretrained_checkpoint=args.pretrained_checkpoint,
         exp_name=args.exp_name,
@@ -102,6 +107,11 @@ def main(command: str | None = None, arguments: list[str] | None = None) -> None
         fsdp_devices=args.fsdp_devices,
         num_workers=args.num_workers,
         multitask=args.variant == "multitask",
+        pushslider=args.variant == "pushslider",
+        peak_lr=args.peak_lr,
+        end_lr=args.end_lr,
+        save_interval=args.save_interval,
+        keep_period=args.keep_period,
     )
     if args.synthetic_data:
         from openpi.training.weight_loaders import NoOpWeightLoader
@@ -115,24 +125,34 @@ def main(command: str | None = None, arguments: list[str] | None = None) -> None
             num_workers=0,
             policy_metadata={"synthetic_setup_check": True, "task_success_evaluated": False},
         )
-    if args.variant == "multitask" and args.command in {"stats", "train", "smoke"} and not args.synthetic_data:
+    if (
+        args.variant in {"multitask", "pushslider"}
+        and args.command in {"stats", "train", "smoke"}
+        and not args.synthetic_data
+    ):
         dataset_root = ROOT / "datasets" / DATASET
         info = json.loads((dataset_root / "meta/info.json").read_text())
         tasks = [json.loads(line) for line in (dataset_root / "meta/tasks.jsonl").read_text().splitlines()]
         prompts = [task["task"].strip() for task in tasks]
-        if any(not prompt for prompt in prompts) or len(set(prompts)) < 2:
+        if args.variant == "pushslider" and set(prompts) != {"push the slider to the right"}:
+            raise ValueError("PushSlider training requires its canonical instruction")
+        if args.variant == "multitask" and (any(not prompt for prompt in prompts) or len(set(prompts)) < 2):
             raise ValueError("Multi-task training requires at least two distinct nonempty task instructions")
         if {task["task_index"] for task in tasks} != set(range(len(tasks))) or len(tasks) != info["total_tasks"]:
             raise ValueError("Task metadata indices or task count are inconsistent")
         if not info.get("ambench", {}).get("openpi_export", {}).get("preserve_terminal"):
-            raise ValueError("Multi-task data must be exported with --preserve_terminal")
+            raise ValueError("Training data must be exported with --preserve_terminal")
         if info["fps"] != 30:
-            raise ValueError("This multi-task recipe requires 30 Hz data")
-    if args.command == "stats" and args.variant in {"corrected", "multitask"}:
+            raise ValueError("This recipe requires 30 Hz data")
+    if args.command == "stats" and args.variant in {"corrected", "multitask", "pushslider"}:
         from ambench_learn.policies.pi.stable_stats import compute_stable_stats
 
         report = compute_stable_stats(
-            ROOT, DATASET, artifact_dir / "normalization_validation.json", multitask=args.variant == "multitask"
+            ROOT,
+            DATASET,
+            artifact_dir / "normalization_validation.json",
+            multitask=args.variant == "multitask",
+            pushslider=args.variant == "pushslider",
         )
         print(json.dumps(report, indent=2))
         return

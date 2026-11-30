@@ -1,0 +1,29 @@
+{
+  "mode": "full-parameter continuation",
+  "optimizer": "fresh AdamW",
+  "training_steps": 5000,
+  "batch_size": 32,
+  "fsdp_devices": 1,
+  "peak_lr": 5e-06,
+  "end_lr": 5e-07,
+  "warmup_steps": 100,
+  "save_interval": 500,
+  "keep_period": 500,
+  "normal_unique_episodes": 100,
+  "normal_frames": 33900,
+  "recovery_unique_episodes": 24,
+  "recovery_frames": 5218,
+  "recovery_repeats_for_balancing": 6,
+  "mixed_training_frames": 65208,
+  "normalization": "identical to source checkpoint",
+  "initial_policy": {
+    "model": "pi0_base",
+    "task": "PushSlider",
+    "normal_episodes": 100,
+    "training_steps": 20000,
+    "batch_size": 32,
+    "policy_hz": 30,
+    "camera": "ee_camera",
+    "checkpoint_step": 19999
+  }
+}

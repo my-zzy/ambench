@@ -31,6 +31,21 @@ class ServerSetupTests(unittest.TestCase):
             self.assertNotIn("task_prompt", multi.policy_metadata)
             self.assertEqual(single.policy_metadata["task_prompt"], "press the button")
 
+    def test_pushslider_keeps_prompt_and_statistics_in_its_own_namespace(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            button = make_config(work_dir=root, corrected=True)
+            slider = make_config(work_dir=root, pushslider=True)
+            full = make_config(work_dir=root, pushslider=True, finetune_mode="full")
+            self.assertEqual(slider.policy_metadata["task_prompt"], "push the slider to the right")
+            self.assertNotEqual(slider.assets_dirs, button.assets_dirs)
+            self.assertNotEqual(slider.checkpoint_dir, button.checkpoint_dir)
+            self.assertEqual(Path(full.data.assets.assets_dir), slider.assets_dirs)
+            self.assertTrue(slider.data.base_config.prompt_from_task)
+            self.assertEqual(slider.data.repo_id, "my-zzy/pushslider_30hz_terminal_v1")
+            with self.assertRaisesRegex(ValueError, "Select either"):
+                make_config(work_dir=root, pushslider=True, multitask=True)
+
     def test_full_tuning_reuses_statistics_and_separates_checkpoints(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

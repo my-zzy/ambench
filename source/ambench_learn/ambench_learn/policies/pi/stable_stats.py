@@ -44,7 +44,9 @@ def action_roundtrip_errors(actual: np.ndarray, expected: np.ndarray) -> dict[st
     }
 
 
-def compute_stable_stats(work_dir: Path, repo_id: str, report_path: Path, *, multitask: bool = False) -> dict:
+def compute_stable_stats(
+    work_dir: Path, repo_id: str, report_path: Path, *, multitask: bool = False, pushslider: bool = False
+) -> dict:
     """Use all overlapping target horizons, including endpoint padding, without float32 reductions."""
     ROOT = work_dir.resolve()
     DATASET = repo_id
@@ -53,7 +55,7 @@ def compute_stable_stats(work_dir: Path, repo_id: str, report_path: Path, *, mul
     os.environ["HF_HOME"] = str(ROOT / "cache/huggingface")
     from openpi.training import data_loader
 
-    cfg = make_config(work_dir=ROOT, repo_id=DATASET, corrected=True, multitask=multitask)
+    cfg = make_config(work_dir=ROOT, repo_id=DATASET, corrected=True, multitask=multitask, pushslider=pushslider)
     tasks = {
         row["task_index"]: row["task"]
         for row in map(json.loads, (ROOT / "datasets" / DATASET / "meta/tasks.jsonl").read_text().splitlines())

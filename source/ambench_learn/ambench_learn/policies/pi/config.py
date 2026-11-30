@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""PressButton and multi-task π₀ recipes using the pinned OpenPI implementation."""
+"""Single-task and multi-task π₀ recipes using the pinned OpenPI implementation."""
 
 import dataclasses
 from pathlib import Path
@@ -30,13 +30,23 @@ def make_config(
     fsdp_devices: int = 1,
     num_workers: int = 2,
     multitask: bool = False,
+    pushslider: bool = False,
+    peak_lr: float = 2.5e-5,
+    end_lr: float = 2.5e-6,
+    save_interval: int = 1000,
+    keep_period: int = 5000,
 ) -> config.TrainConfig:
     """Build wrist-only LoRA or full tuning, preserving the original pilot defaults."""
     if finetune_mode not in {"lora", "full"}:
         raise ValueError("finetune_mode must be 'lora' or 'full'")
     if min(batch_size, steps, fsdp_devices) < 1 or num_workers < 0:
         raise ValueError("Batch size, steps, and FSDP devices must be positive; workers must be nonnegative")
+    if not 0 < end_lr <= peak_lr or min(save_interval, keep_period) < 1:
+        raise ValueError("Require 0 < end_lr <= peak_lr and positive checkpoint intervals")
+    if multitask and pushslider:
+        raise ValueError("Select either the PushSlider or multi-task recipe")
     root = work_dir.expanduser().resolve()
+    repo_id = repo_id or ("my-zzy/pushslider_30hz_terminal_v1" if pushslider else None)
     repo_id = repo_id or (
         MULTITASK_DATASET if multitask else "my-zzy/pressbutton_30hz_terminal_v2" if corrected else DATASET
     )
@@ -47,6 +57,8 @@ def make_config(
         action_horizon=30,
     )
     asset_name = "pi0_multitask_lora_30hz" if multitask else NAME + ("_corrected" if corrected else "")
+    if pushslider:
+        asset_name = "pi0_pushslider_lora_30hz_corrected"
     base = config.get_config("pi0_am_bench_multitask_openpi_original_20hz_h50_ee_local_relative")
     return dataclasses.replace(
         base,
@@ -77,13 +89,13 @@ def make_config(
         num_train_steps=steps,
         lr_schedule=optimizer.CosineDecaySchedule(
             warmup_steps=100,
-            peak_lr=2.5e-5,
+            peak_lr=peak_lr,
             decay_steps=max(steps, 101) if finetune_mode == "full" else 10_000,
-            decay_lr=2.5e-6,
+            decay_lr=end_lr,
         ),
         log_interval=1 if steps <= 10 else 20,
-        save_interval=1000,
-        keep_period=5000,
+        save_interval=save_interval,
+        keep_period=keep_period,
         resume=resume,
         overwrite=False,
         wandb_enabled=False,
@@ -91,6 +103,10 @@ def make_config(
             "action_representation": "ee_local_relative",
             "policy_target_hz": 30,
             "action_horizon": 30,
-            **({"multitask": True, "requires_prompt": True} if multitask else {"task_prompt": "press the button"}),
+            **(
+                {"multitask": True, "requires_prompt": True}
+                if multitask
+                else {"task_prompt": "push the slider to the right" if pushslider else "press the button"}
+            ),
         },
     )

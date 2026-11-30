@@ -24,6 +24,7 @@ parser.add_argument("--case-start", type=int, default=0)
 parser.add_argument("--case-count", type=int, default=4)
 parser.add_argument("--seed", type=int, default=1511)
 parser.add_argument("--output-dir", type=Path, required=True)
+parser.add_argument("--balanced-recovery", action="store_true", help="Render every physics step and verify balanced rendering.")
 AppLauncher.add_app_launcher_args(parser)
 args = parser.parse_args()
 if args.output_dir.exists():
@@ -286,7 +287,7 @@ def main() -> None:
     )
     cfg.slider_cfg.spawn.activate_contact_sensors = True
     # Observations and labels are 30 Hz; physics and control remain at 120 Hz.
-    cfg.sim.render_interval = 4
+    cfg.sim.render_interval = 1 if args.balanced_recovery else 4
     cfg.events.randomize_wall_pose.params["pose_range"] = {"x": (0, 0), "y": (0, 0), "pitch": (0, 0)}
     cfg.events.randomize_slider_position.params.update(y_range=(0, 0), z_range=(0, 0))
     write_env_cfg(root, cfg)
@@ -297,7 +298,7 @@ def main() -> None:
         "scene": "fixed default wall and slider placement",
         "control_hz": 120,
         "dataset_hz": 30,
-        "render_hz": 30,
+        "render_hz": 120 if args.balanced_recovery else 30,
         "video_hz": 30,
         "phase_names": PHASES,
         "teacher_uses_privileged_state": True,
@@ -326,6 +327,21 @@ def main() -> None:
         assert abs(env.dt - 1 / 120) < 1e-9 and cfg.episode_length_s == 26
         assert env.slider_contact.body_names == ["Slider"]
         obs, _ = env.reset(seed=args.seed)
+        if args.balanced_recovery:
+            import carb.settings
+            settings = carb.settings.get_settings()
+            setting_keys = ["/rtx/rendermode", "/rtx/post/aa/op", "/rtx/post/dlss/execMode",
+                            "/rtx-transient/dldenoiser/enabled", "/rtx-transient/dlssg/enabled",
+                            "/rtx/directLighting/sampledLighting/denoisingTechnique",
+                            "/rtx/domeLight/upperLowerStrategy", "/rtx/raytracing/cached/enabled",
+                            "/renderer/activeGpu", "/renderer/multiGpu/enabled", "/app/vulkan",
+                            "/isaaclab/rendering/rendering_mode"]
+            effective = {key: settings.get(key) for key in setting_keys}
+            (root / "render-settings.json").write_text(json.dumps(effective, indent=2))
+            assert effective["/rtx/post/aa/op"] == 3
+            assert effective["/rtx-transient/dldenoiser/enabled"] is True
+            assert effective["/isaaclab/rendering/rendering_mode"] == "balanced"
+            print("RENDER_SETTINGS", json.dumps(effective), flush=True)
         env.slider_body_index = env.slider.find_bodies("Slider")[0][0]
         initial = {}
         for name, asset in (("wall", env.wall), ("slider", env.slider), ("robot", env.robot)):
@@ -340,6 +356,9 @@ def main() -> None:
         for index in range(len(cases)):
             for camera in ("ee_camera", "base_camera", "scene_camera"):
                 rgb = prepare_rgb_image(get_camera_rgb(env, camera, index))
+                if args.balanced_recovery:
+                    from PIL import Image
+                    Image.fromarray(rgb).save(root / f"preview_env_{index}_{camera}.png")
                 container = av.open(str(root / "videos" / f"env_{index}_{camera}.mp4"), "w")
                 stream = container.add_stream("libx264", rate=30)
                 stream.height, stream.width = rgb.shape[:2]

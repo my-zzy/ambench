@@ -1,0 +1,27 @@
+{
+  "contact_trials": 8,
+  "contact_losses_verified": 8,
+  "contact_regrasps": 8,
+  "contact_recoveries": 8,
+  "baseline_matched_recoveries": 0,
+  "ordinary_trials": 4,
+  "ordinary_successes": 4,
+  "baseline_matched_ordinary_successes": 4,
+  "training_progress_fractions": [
+    0.15,
+    0.45,
+    0.75
+  ],
+  "training_departure_seconds": [
+    1.2,
+    1.6
+  ],
+  "evaluation_progress_fractions": [
+    0.25
+  ],
+  "evaluation_departure_seconds": [
+    1.2,
+    1.3
+  ],
+  "exact_condition_overlap_count": 0
+}

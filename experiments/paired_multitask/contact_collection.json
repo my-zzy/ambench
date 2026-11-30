@@ -1,0 +1,40 @@
+{
+  "tasks": [
+    {
+      "name": "PushSlider",
+      "slug": "pushslider",
+      "prompt": "push the slider to the right",
+      "episode_length_s": 26,
+      "pilot_seed": 152000,
+      "train_seed": 162000,
+      "max_failed_production_episodes": 20
+    },
+    {
+      "name": "PressButton",
+      "slug": "pressbutton",
+      "prompt": "press the button",
+      "episode_length_s": 20,
+      "pilot_seed": 151000,
+      "train_seed": 161000,
+      "max_failed_production_episodes": 20
+    },
+    {
+      "name": "PullLever",
+      "slug": "pulllever",
+      "prompt": "pull the lever upwards",
+      "episode_length_s": 20,
+      "pilot_seed": 153000,
+      "train_seed": 163000,
+      "max_failed_production_episodes": 20
+    }
+  ],
+  "cameras": [
+    "ee_camera",
+    "base_camera"
+  ],
+  "native_hz": 120,
+  "export_hz": 30,
+  "pilot_episodes_per_task": 5,
+  "requested_training_episodes_per_task": 100,
+  "rendering": "balanced, denoiser enabled"
+}

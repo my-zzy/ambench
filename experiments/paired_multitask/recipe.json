@@ -1,0 +1,98 @@
+{
+  "dataset": "my-zzy/ambench_task12_paired_30hz_v1",
+  "pilot_dataset": "my-zzy/ambench_task12_paired_pilot_30hz_v1",
+  "experiment": "task12_paired_full_60k_v1",
+  "steps": 60000,
+  "batch_size": 32,
+  "fsdp_devices": 1,
+  "num_workers": 8,
+  "seed": 42,
+  "camera_inputs": [
+    "ee_camera",
+    "base_camera"
+  ],
+  "camera_size": [
+    384,
+    384
+  ],
+  "normal_episodes_per_task": 100,
+  "normal_episodes_total": 1200,
+  "recovery_episodes": 0,
+  "pilot_episodes_per_task": 5,
+  "policy_hz": 30,
+  "action_horizon": 30,
+  "n_action_steps_at_evaluation": 8,
+  "action_representation": "ee_local_relative",
+  "sampling": "Uniform frames from 100 episodes per task; exact frame shares reported by the merger",
+  "peak_lr": 2.5e-05,
+  "end_lr": 2.5e-06,
+  "warmup_steps": 100,
+  "save_interval": 1000,
+  "keep_period": 5000,
+  "openpi_commit": "cdbd1b86834799893b5af1e34fbc113961fe6ad1",
+  "tasks": [
+    {
+      "name": "PressButton",
+      "slug": "pressbutton",
+      "prompt": "press the button",
+      "collection_root": "dataset/contact3_paired_20261130"
+    },
+    {
+      "name": "PushSlider",
+      "slug": "pushslider",
+      "prompt": "push the slider to the right",
+      "collection_root": "dataset/contact3_paired_20261130"
+    },
+    {
+      "name": "PullLever",
+      "slug": "pulllever",
+      "prompt": "pull the lever upwards",
+      "collection_root": "dataset/contact3_paired_20261130"
+    },
+    {
+      "name": "RotateValve",
+      "prompt": "rotate the valve",
+      "collection_root": "dataset/paired9_20261124"
+    },
+    {
+      "name": "PegInHole",
+      "prompt": "insert the peg into the hole",
+      "collection_root": "dataset/paired9_20261124"
+    },
+    {
+      "name": "OpenDoor",
+      "prompt": "open the door",
+      "collection_root": "dataset/paired9_20261124"
+    },
+    {
+      "name": "WipeWindow",
+      "prompt": "wipe the window",
+      "collection_root": "dataset/wipewindow_paired_retry_20261125"
+    },
+    {
+      "name": "FrameAssembly",
+      "prompt": "place the frame onto the wall pegs",
+      "collection_root": "dataset/frameassembly_tossball_paired_retry_20261125"
+    },
+    {
+      "name": "CabinetPickPlace",
+      "prompt": "open the cabinet and place the can on the drawer",
+      "collection_root": "dataset/paired9_20261124"
+    },
+    {
+      "name": "NDT",
+      "prompt": "hold the inspection tool at the marked target",
+      "collection_root": "dataset/paired9_20261124"
+    },
+    {
+      "name": "TossBall",
+      "prompt": "toss the ball into the bin",
+      "collection_root": "dataset/frameassembly_tossball_paired_retry_20261125"
+    },
+    {
+      "name": "LemonHarvesting",
+      "prompt": "pick the lemon and place it in the container",
+      "collection_root": "dataset/paired9_20261124"
+    }
+  ]
+}

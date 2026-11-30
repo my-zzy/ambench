@@ -45,7 +45,8 @@ def action_roundtrip_errors(actual: np.ndarray, expected: np.ndarray) -> dict[st
 
 
 def compute_stable_stats(
-    work_dir: Path, repo_id: str, report_path: Path, *, multitask: bool = False, pushslider: bool = False
+    work_dir: Path, repo_id: str, report_path: Path, *, multitask: bool = False, pushslider: bool = False,
+    include_base_image: bool = False,
 ) -> dict:
     """Use all overlapping target horizons, including endpoint padding, without float32 reductions."""
     ROOT = work_dir.resolve()
@@ -55,7 +56,7 @@ def compute_stable_stats(
     os.environ["HF_HOME"] = str(ROOT / "cache/huggingface")
     from openpi.training import data_loader
 
-    cfg = make_config(work_dir=ROOT, repo_id=DATASET, corrected=True, multitask=multitask, pushslider=pushslider)
+    cfg = make_config(work_dir=ROOT, repo_id=DATASET, corrected=True, multitask=multitask, pushslider=pushslider, include_base_image=include_base_image)
     tasks = {
         row["task_index"]: row["task"]
         for row in map(json.loads, (ROOT / "datasets" / DATASET / "meta/tasks.jsonl").read_text().splitlines())
@@ -123,6 +124,11 @@ def compute_stable_stats(
             expected = actions[np.minimum(index + np.arange(30), len(actions) - 1)]
             assert np.array_equal(sample["actions"], expected), (episode, index)
             mapped = transforms.compose(config.data_transforms.inputs)(sample)
+            if include_base_image:
+                for source_key, model_key in [("am_bench/ee_image", "left_wrist_0_rgb"), ("am_bench/base_image", "base_0_rgb")]:
+                    assert bool(mapped["image_mask"][model_key]), (episode, index, model_key)
+                    assert np.array_equal(mapped["image"][model_key], adapter._parse_image(sample[source_key]))
+                assert not bool(mapped["image_mask"]["right_wrist_0_rgb"])
             assert np.array_equal(mapped["state"], adapter._localize_ee_state(states[index]))
             mapped = transforms.PadStatesAndActions(32)(norm(mapped))
             output = transforms.compose(config.data_transforms.outputs)(unnorm({"actions": mapped["actions"]}))
@@ -136,6 +142,8 @@ def compute_stable_stats(
         "passed": True,
         "method": "Float64 two-pass centered standard deviation over all transformed training targets",
         "training_frames": len(arrays["state"]),
+        "camera_inputs": ["ee_camera", "base_camera"] if include_base_image else ["ee_camera"],
+        "paired_camera_checks": checks if include_base_image else 0,
         "task_frame_counts": dict(task_frames),
         "task_episode_counts": dict(collections.Counter(episode_prompts)),
         "sampling": "Uniform over frames; equal episode counts do not imply equal task probabilities",

@@ -31,12 +31,13 @@ def make_config(
     num_workers: int = 2,
     multitask: bool = False,
     pushslider: bool = False,
+    include_base_image: bool = False,
     peak_lr: float = 2.5e-5,
     end_lr: float = 2.5e-6,
     save_interval: int = 1000,
     keep_period: int = 5000,
 ) -> config.TrainConfig:
-    """Build wrist-only LoRA or full tuning, preserving the original pilot defaults."""
+    """Build LoRA or full tuning with optional base RGB and unchanged wrist-only defaults."""
     if finetune_mode not in {"lora", "full"}:
         raise ValueError("finetune_mode must be 'lora' or 'full'")
     if min(batch_size, steps, fsdp_devices) < 1 or num_workers < 0:
@@ -59,6 +60,8 @@ def make_config(
     asset_name = "pi0_multitask_lora_30hz" if multitask else NAME + ("_corrected" if corrected else "")
     if pushslider:
         asset_name = "pi0_pushslider_lora_30hz_corrected"
+    if include_base_image:
+        asset_name += "_paired"
     base = config.get_config("pi0_am_bench_multitask_openpi_original_20hz_h50_ee_local_relative")
     return dataclasses.replace(
         base,
@@ -75,7 +78,7 @@ def make_config(
                 else config.AssetsConfig()
             ),
             base_config=config.DataConfig(prompt_from_task=True),
-            include_base_image=False,
+            include_base_image=include_base_image,
             action_representation="ee_local_relative",
         ),
         weight_loader=weight_loaders.CheckpointWeightLoader(str(checkpoint / "params")),
@@ -103,6 +106,7 @@ def make_config(
             "action_representation": "ee_local_relative",
             "policy_target_hz": 30,
             "action_horizon": 30,
+            "camera_inputs": ["ee_camera", "base_camera"] if include_base_image else ["ee_camera"],
             **(
                 {"multitask": True, "requires_prompt": True}
                 if multitask

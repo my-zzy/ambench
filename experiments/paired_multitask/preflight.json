@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "real_pilot_episodes": 10,
+  "camera_and_action_checks": 40,
+  "camera_images_distinct": true,
+  "model_image_shape": [
+    224,
+    224,
+    3
+  ],
+  "action_chunk_shape": [
+    30,
+    32
+  ],
+  "distinct_task_prompts": 12,
+  "gpu_used": false,
+  "scope": "CPU real-data preprocessing check; GPU training/reload test remains queued after collection."
+}

@@ -16,6 +16,7 @@ def main() -> None:
     parser.add_argument("--repo-id", default="my-zzy/ambench_contact3_30hz_v1")
     parser.add_argument("--checkpoint", type=Path, help="Omit for CPU data/token checks only.")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--include-base-image", action="store_true")
     args = parser.parse_args()
     root = args.work_dir.resolve()
     os.environ["HF_LEROBOT_HOME"] = str(root / "datasets")
@@ -31,7 +32,7 @@ def main() -> None:
 
     from ambench_learn.policies.pi.config import make_config
 
-    cfg = make_config(work_dir=root, repo_id=args.repo_id, multitask=True, finetune_mode="full")
+    cfg = make_config(work_dir=root, repo_id=args.repo_id, multitask=True, finetune_mode="full", include_base_image=args.include_base_image)
     data_cfg = cfg.data.create(cfg.assets_dirs, cfg.model)
     dataset = data_loader.create_torch_dataset(data_cfg, cfg.model.action_horizon, cfg.model)
     episodes = [
@@ -58,6 +59,9 @@ def main() -> None:
     token_ids = {}
     for prompt, sample in samples.items():
         inputs = model_input(dict(sample))
+        if args.include_base_image:
+            assert bool(inputs["image_mask"]["base_0_rgb"])
+            assert bool(inputs["image_mask"]["left_wrist_0_rgb"])
         tokens = np.asarray(inputs["tokenized_prompt"])
         mask = np.asarray(inputs["tokenized_prompt_mask"], dtype=bool)
         token_ids[prompt] = tokens[mask].tolist()
@@ -67,6 +71,7 @@ def main() -> None:
         "passed": True,
         "repo_id": args.repo_id,
         "task_count": len(samples),
+        "camera_inputs": ["ee_camera", "base_camera"] if args.include_base_image else ["ee_camera"],
         "token_ids": token_ids,
         "checkpoint": str(args.checkpoint) if args.checkpoint else None,
         "task_success_evaluated": False,
@@ -76,6 +81,8 @@ def main() -> None:
     }
     if args.checkpoint:
         keys = ["am_bench/ee_pos", "am_bench/ee_quat", "am_bench/gripper_width", "am_bench/ee_image", "prompt"]
+        if args.include_base_image:
+            keys.append("am_bench/base_image")
         policy = policy_config.create_trained_policy(
             cfg,
             args.checkpoint.resolve(),

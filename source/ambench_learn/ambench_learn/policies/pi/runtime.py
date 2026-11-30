@@ -35,6 +35,7 @@ def main(command: str | None = None, arguments: list[str] | None = None) -> None
     parser.add_argument("--finetune-mode", choices=["lora", "full"], default="lora")
     parser.add_argument("--fsdp-devices", type=int, default=1)
     parser.add_argument("--num-workers", type=int, default=2)
+    parser.add_argument("--include-base-image", action="store_true", help="Use wrist and base RGB during training and inference.")
     parser.add_argument("--synthetic-data", action="store_true", help="Smoke-test random weights and fake inputs only.")
     parser.add_argument("--peak-lr", type=float, default=2.5e-5)
     parser.add_argument("--end-lr", type=float, default=2.5e-6)
@@ -108,6 +109,7 @@ def main(command: str | None = None, arguments: list[str] | None = None) -> None
         num_workers=args.num_workers,
         multitask=args.variant == "multitask",
         pushslider=args.variant == "pushslider",
+        include_base_image=args.include_base_image,
         peak_lr=args.peak_lr,
         end_lr=args.end_lr,
         save_interval=args.save_interval,
@@ -142,6 +144,8 @@ def main(command: str | None = None, arguments: list[str] | None = None) -> None
             raise ValueError("Task metadata indices or task count are inconsistent")
         if not info.get("ambench", {}).get("openpi_export", {}).get("preserve_terminal"):
             raise ValueError("Training data must be exported with --preserve_terminal")
+        if args.include_base_image and not {"ee_image", "base_image"}.issubset(info["features"]):
+            raise ValueError("Paired-camera training requires both wrist and base images")
         if info["fps"] != 30:
             raise ValueError("This recipe requires 30 Hz data")
     if args.command == "stats" and args.variant in {"corrected", "multitask", "pushslider"}:
@@ -153,6 +157,7 @@ def main(command: str | None = None, arguments: list[str] | None = None) -> None
             artifact_dir / "normalization_validation.json",
             multitask=args.variant == "multitask",
             pushslider=args.variant == "pushslider",
+            include_base_image=args.include_base_image,
         )
         print(json.dumps(report, indent=2))
         return

@@ -1,0 +1,9 @@
+# Twelve-task wrist and base policy
+
+This recipe prepares one full-parameter π₀ policy from pretrained base weights, using 100 normal demonstrations per task. The nine-task collection manifest identifies the accepted exports. The three contact tasks use the same paired recorder and audit with the seeds and horizons in `contact_collection.json`. Five pilots per task feed the separate smoke dataset. Training samples uniformly over frames.
+
+1. Supply all twelve audited exports with the relative collection folders listed in `recipe.json`. In the data environment run `python experiments/paired_multitask/prepare_data.py --source-root SOURCE_PARENT --work-dir RUN`. It verifies both camera features, task labels and episode counts, then compares hashes and every non-index data column after merging.
+2. Set up the pinned OpenPI environment and its cached tokenizer, and place the pretrained base checkpoint in `RUN/pretrained/pi0_base`. Select a free GPU. From that environment run `CUDA_VISIBLE_DEVICES=0 bash experiments/paired_multitask/train.sh RUN` on the prepared run. It computes separate pilot and production statistics, runs a two-update pilot and reloads it before full training, then reloads the final checkpoint against all twelve prompts.
+3. The CPU preflight used ten real pilot episodes, checked both image streams, and verified twelve distinct instruction tokens. Rollout success requires a separate simulator evaluation.
+
+The [AM-Bench paper, Appendix B.2](https://arxiv.org/html/2609.00641v1#A2.SS2) reports a wrist-only 12-task model with 80 demonstrations per task, 20 Hz data, a 50-action horizon, 40,000 multitask updates, 1,000 warmup steps and EMA decay 0.99. This two-camera recipe uses 100 demonstrations per task, 30 Hz, a 30-action horizon, 60,000 updates, 100 warmup steps and disables EMA. Both use full tuning, batch 32 and peak learning rate 2.5e-5.

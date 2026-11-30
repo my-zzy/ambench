@@ -101,7 +101,7 @@ class WipeWindowPolicy(BasePolicy):
         # absolute x put the approach in the wrong place whenever it moved.
         hover_offset_x = 0.40
 
-        for dot_pos in dot_positions:
+        for dot_index, dot_pos in enumerate(dot_positions):
             far = dot_pos.clone()
             far[0] = dot_pos[0] - hover_offset_x
             far[2] -= 0.1
@@ -112,12 +112,13 @@ class WipeWindowPolicy(BasePolicy):
             close[2] += 0.1
 
             contact = close.clone()
-            contact[0] = dot_pos[0] - 0.215
+            contact[0] = dot_pos[0] - 0.205
 
             sweep = contact.clone()
             sweep[1] -= 0.04
 
-            current_time += aim_time
+            # Slow the long initial approach to avoid overshoot and losing the sponge.
+            current_time += 600 if dot_index == 0 else aim_time
             waypoints.append(Waypoint(t=current_time, xyz=far, quat=identity_quat, gripper=-1.0))
             current_time += forward_time
             waypoints.append(Waypoint(t=current_time, xyz=close, quat=identity_quat, gripper=-1.0))

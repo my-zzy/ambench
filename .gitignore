@@ -79,3 +79,6 @@ acados_ocp.json
 **/*.fls
 **/*.synctex.gz
 **/*.out
+
+# Paired-camera collection artifacts
+/dataset/

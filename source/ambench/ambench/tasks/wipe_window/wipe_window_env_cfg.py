@@ -103,7 +103,7 @@ class EventCfg:
 class WipeWindowEnvDefaultCfg(BaseEnvCfg):
     """Default configuration for the wipe-window task."""
 
-    episode_length_s = 20
+    episode_length_s = 42
 
     # Environment-specific parameters
 

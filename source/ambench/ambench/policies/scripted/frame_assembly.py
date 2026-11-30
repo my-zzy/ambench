@@ -5,6 +5,7 @@
 """Scripted policy for frame assembly task."""
 
 import isaaclab.utils.math as math_utils
+import torch
 
 from .base import BasePolicy, Waypoint
 
@@ -34,8 +35,12 @@ class FrameAssemblyPolicy(BasePolicy):
         # Use the reset end-effector position in env-origin-relative coordinates.
         init_ee_pose = self._ee_pos_init_local[env_id]
 
-        # Identity quaternion (facing forward, gripper pointing along +X)
-        identity_quat = self.identity_quat()
+        # Rotate the jaws around +X so they close across the upper bar.
+        grasp_quat = math_utils.quat_from_euler_xyz(
+            torch.tensor([torch.pi / 2], device=self.device),
+            torch.zeros(1, device=self.device),
+            torch.zeros(1, device=self.device),
+        )[0]
 
         # Get frame and peg center positions from observations
         frame_pos = obs_dict["frame_pos"].clone()
@@ -55,18 +60,18 @@ class FrameAssemblyPolicy(BasePolicy):
         # Waypoint 1: Hover above the frame (approach from above the upper edge)
         hover_above_frame = frame_pos.clone()
         hover_above_frame[0] -= 0.60  # Approach from behind
-        hover_above_frame[2] += grasp_height_offset - 0.03  # Above the upper edge
+        hover_above_frame[2] += grasp_height_offset - 0.01  # Center the open jaws on the settled upper bar.
 
         # Waypoint 2: Descend to grasp approach position (above upper edge)
         grasp_approach = frame_pos.clone()
         grasp_approach[0] -= 0.25  # Close to frame
-        grasp_approach[2] += grasp_height_offset - 0.03  # Slightly above upper edge
+        grasp_approach[2] += grasp_height_offset - 0.01
 
         # Waypoint 3: Grasp position (at upper edge of frame)
         # Gripper is rotated 90° in roll to grasp the frame edge from the side
         grasp_pos = frame_pos.clone()
         grasp_pos[0] -= 0.16  # Gripper position for grasping
-        grasp_pos[2] += grasp_height_offset - 0.03  # At upper edge height
+        grasp_pos[2] += grasp_height_offset - 0.01
 
         # Waypoint 4: Lift frame
         lift_pos = grasp_pos.clone()
@@ -101,29 +106,29 @@ class FrameAssemblyPolicy(BasePolicy):
         # Define waypoints list
         self.waypoints = [
             # Start at current position with gripper open
-            Waypoint(t=0, xyz=init_ee_pose, quat=identity_quat, gripper=1.0),
+            Waypoint(t=0, xyz=init_ee_pose, quat=obs_dict["ee_quat"], gripper=1.0),
             # Move to the frame
-            Waypoint(t=450, xyz=hover_above_frame, quat=identity_quat, gripper=1.0),
+            Waypoint(t=450, xyz=hover_above_frame, quat=grasp_quat, gripper=1.0),
             # Descend toward frame upper edge (gripper rotated 90° in roll)
-            Waypoint(t=750, xyz=grasp_approach, quat=identity_quat, gripper=1.0),
+            Waypoint(t=750, xyz=grasp_approach, quat=grasp_quat, gripper=1.0),
             # Position at grasp point (upper edge of frame)
-            Waypoint(t=900, xyz=grasp_pos, quat=identity_quat, gripper=1.0),
+            Waypoint(t=900, xyz=grasp_pos, quat=grasp_quat, gripper=1.0),
             # Close gripper to grasp frame
-            Waypoint(t=950, xyz=grasp_pos, quat=identity_quat, gripper=-1.0),
-            Waypoint(t=1000, xyz=grasp_pos, quat=identity_quat, gripper=-1.0),
+            Waypoint(t=950, xyz=grasp_pos, quat=grasp_quat, gripper=-1.0),
+            Waypoint(t=1000, xyz=grasp_pos, quat=grasp_quat, gripper=-1.0),
             # Lift frame up
-            Waypoint(t=1100, xyz=lift_pos, quat=identity_quat, gripper=-1.0),
-            Waypoint(t=1700, xyz=lift_far_pos, quat=identity_quat, gripper=-1.0),
-            Waypoint(t=2400, xyz=approach_wall_far, quat=identity_quat, gripper=-1.0),
+            Waypoint(t=1100, xyz=lift_pos, quat=grasp_quat, gripper=-1.0),
+            Waypoint(t=1700, xyz=lift_far_pos, quat=grasp_quat, gripper=-1.0),
+            Waypoint(t=2400, xyz=approach_wall_far, quat=grasp_quat, gripper=-1.0),
             # Move toward wall
-            Waypoint(t=2700, xyz=approach_wall, quat=identity_quat, gripper=-1.0),
-            Waypoint(t=2750, xyz=approach_wall, quat=identity_quat, gripper=-1.0),
+            Waypoint(t=2700, xyz=approach_wall, quat=grasp_quat, gripper=-1.0),
+            Waypoint(t=2750, xyz=approach_wall, quat=grasp_quat, gripper=-1.0),
             # Insert frame onto pegs (faster insertion)
-            Waypoint(t=3100, xyz=insert_pos, quat=identity_quat, gripper=-1.0),
+            Waypoint(t=3100, xyz=insert_pos, quat=grasp_quat, gripper=-1.0),
             # Release frame (open gripper)
-            Waypoint(t=3200, xyz=insert_pos, quat=identity_quat, gripper=1.0),
+            Waypoint(t=3200, xyz=insert_pos, quat=grasp_quat, gripper=1.0),
             # Retract from wall
-            Waypoint(t=3400, xyz=retract_pos, quat=identity_quat, gripper=1.0),
+            Waypoint(t=3400, xyz=retract_pos, quat=grasp_quat, gripper=1.0),
         ]
 
         self._log_trajectory_summary()

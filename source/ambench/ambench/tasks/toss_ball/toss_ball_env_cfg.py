@@ -154,6 +154,11 @@ class TossBallEnvFAHexaAbsPIDCfg(TossBallEnvDefaultCfg):
 
     robot_profile = FA_HEXA_ABS_PID
 
+    def __post_init__(self):
+        super().__post_init__()
+        # Keep the tilted gripper clear of the drone body while holding the ball.
+        self.robot_profile.control.ik.enable_collision = True
+
 
 @configclass
 class TossBallEnvFAHexaAbsL1Cfg(TossBallEnvDefaultCfg):

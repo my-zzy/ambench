@@ -60,7 +60,7 @@ class WipeWindow(BaseEnv):
 
     def _pre_physics_step(self, actions: torch.Tensor) -> None:
         """Process actions before physics step."""
-        actions[:, -1] = -0.6  # Keep gripper closed
+        actions[:, -1] = -1.0  # Keep the sponge firmly grasped.
         # Call parent to process actions
         super()._pre_physics_step(actions)
 

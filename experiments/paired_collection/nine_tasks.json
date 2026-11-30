@@ -1,0 +1,219 @@
+{
+  "robot_profile": "FAHexa-Abs-PID",
+  "num_envs_per_gpu": 2,
+  "native_hz": 120,
+  "export_hz": 30,
+  "state_keys": [
+    "ee_pos",
+    "ee_quat",
+    "gripper_width"
+  ],
+  "cameras": [
+    "ee_camera",
+    "base_camera"
+  ],
+  "camera_size": [
+    384,
+    384
+  ],
+  "rendering": "balanced, denoiser enabled",
+  "pilot_episodes_per_task": 5,
+  "pilot_max_attempts": 6,
+  "pilot_excluded_from_training": true,
+  "preserve_terminal": true,
+  "tasks": [
+    {
+      "name": "RotateValve",
+      "prompt": "rotate the valve",
+      "episode_length_s": 20,
+      "pilot_seed": 90000,
+      "train_seed": 100000,
+      "collection_root": "dataset/paired9_20261124",
+      "pilot": {
+        "episodes": 5,
+        "training_frames": 1271,
+        "synchronized_camera_pairs_checked": 15,
+        "export_manifest_sha256": "f9a53a2ecc0ae46005a6b7b59ee39b69cb157c540ee931a173ca7b3c61e2bbde"
+      },
+      "production": {
+        "episodes": 100,
+        "training_frames": 25246,
+        "synchronized_camera_pairs_checked": 300,
+        "export_manifest_sha256": "77d65d26ae7d2a778b198173e860dd6a9f46a93ba1dcc70f85db805e463e07de"
+      }
+    },
+    {
+      "name": "PegInHole",
+      "prompt": "insert the peg into the hole",
+      "episode_length_s": 20,
+      "pilot_seed": 91000,
+      "train_seed": 101000,
+      "collection_root": "dataset/paired9_20261124",
+      "pilot": {
+        "episodes": 5,
+        "training_frames": 1343,
+        "synchronized_camera_pairs_checked": 15,
+        "export_manifest_sha256": "2d1702783b3411131802bd789f328bfa4485ea03207264c0d99d8105368ea916"
+      },
+      "production": {
+        "episodes": 100,
+        "training_frames": 26496,
+        "synchronized_camera_pairs_checked": 300,
+        "export_manifest_sha256": "17d6ab21d5eab790acdca62ffb19288f8fa51943c94247b2a47831ab4df04b2a"
+      }
+    },
+    {
+      "name": "OpenDoor",
+      "prompt": "open the door",
+      "episode_length_s": 15,
+      "pilot_seed": 92000,
+      "train_seed": 102000,
+      "collection_root": "dataset/paired9_20261124",
+      "pilot": {
+        "episodes": 5,
+        "training_frames": 495,
+        "synchronized_camera_pairs_checked": 15,
+        "export_manifest_sha256": "36abf998856fa16e90a458ea8704e8a3850d188e3b2fd8672e9bfae787dc2161"
+      },
+      "production": {
+        "episodes": 100,
+        "training_frames": 9909,
+        "synchronized_camera_pairs_checked": 300,
+        "export_manifest_sha256": "8b6351be682dadb82a073d62addf2e096b0ba39a9943c83f24aa70e7b850062b"
+      }
+    },
+    {
+      "name": "WipeWindow",
+      "prompt": "wipe the window",
+      "episode_length_s": 42,
+      "pilot_seed": 93000,
+      "train_seed": 103000,
+      "collection_root": "dataset/wipewindow_paired_retry_20261125",
+      "pilot": {
+        "episodes": 5,
+        "training_frames": 3490,
+        "synchronized_camera_pairs_checked": 15,
+        "export_manifest_sha256": "72e90f42610d64fdd6d9afdf1c1e5af3acec319521f6207f41b1098fcf0c388f"
+      },
+      "production": {
+        "episodes": 100,
+        "training_frames": 81462,
+        "synchronized_camera_pairs_checked": 300,
+        "export_manifest_sha256": "743b5c2e0a155cb6e1a58998a69b1e758f399c651973cc6903092393a357c599"
+      }
+    },
+    {
+      "name": "FrameAssembly",
+      "prompt": "place the frame onto the wall pegs",
+      "episode_length_s": 30,
+      "pilot_seed": 96000,
+      "train_seed": 106000,
+      "collection_root": "dataset/frameassembly_tossball_paired_retry_20261125",
+      "pilot": {
+        "episodes": 5,
+        "training_frames": 3760,
+        "synchronized_camera_pairs_checked": 15,
+        "export_manifest_sha256": "2875e72e8221472065bc0c8472064fe74ead99d9babfe8fbc92c8595ac4e7b3e"
+      },
+      "production": {
+        "episodes": 100,
+        "training_frames": 75204,
+        "synchronized_camera_pairs_checked": 300,
+        "export_manifest_sha256": "0c2e4300bd0143533f699a445f5cbbf6a883736f02edafd374c79a9a6920dabd"
+      }
+    },
+    {
+      "name": "CabinetPickPlace",
+      "prompt": "open the cabinet and place the can on the drawer",
+      "episode_length_s": 60,
+      "pilot_seed": 97000,
+      "train_seed": 107000,
+      "collection_root": "dataset/paired9_20261124",
+      "pilot": {
+        "episodes": 5,
+        "training_frames": 3446,
+        "synchronized_camera_pairs_checked": 15,
+        "export_manifest_sha256": "6f32b21baf2a4c7423725331f7ce9f422da64b4fe4120273b4c7866631da332c"
+      },
+      "production": {
+        "episodes": 100,
+        "training_frames": 68906,
+        "synchronized_camera_pairs_checked": 300,
+        "export_manifest_sha256": "ca0d65dc5da208e83d6905537d307b3dc6db414af33dcac9587d961f8862affd"
+      }
+    },
+    {
+      "name": "NDT",
+      "prompt": "hold the inspection tool at the marked target",
+      "episode_length_s": 20,
+      "pilot_seed": 98000,
+      "train_seed": 108000,
+      "collection_root": "dataset/paired9_20261124",
+      "pilot": {
+        "episodes": 5,
+        "training_frames": 1523,
+        "synchronized_camera_pairs_checked": 15,
+        "export_manifest_sha256": "a8745a951f319795bde96cd2768c05c19da8c5690d7ec6728c664156d1032988"
+      },
+      "production": {
+        "episodes": 100,
+        "training_frames": 30419,
+        "synchronized_camera_pairs_checked": 300,
+        "export_manifest_sha256": "8bafce28909ea14e08ce9ae4165517fb45589f5114bf6a76c1008e56551fb834",
+        "review": {
+          "finding": "All eight flagged samples show rendered wall panels with visible seams, shading, and occasional robot/tool edges. The low pixel variation is consistent with the close wall-facing base view, not blank/corrupt images.",
+          "reviewed_image_sha256": [
+            "fa0013b5b13bf8500a4b27b2ca93374603f9e0c506829157e2b381dfc2845f65",
+            "f3c1f1d4dd1a99cb986ede62891c5b3969f02869ffbc45aa093508abb917aa9c",
+            "cbdfaf2ec6ef7e198be0133836ce4e283ead8893e107c96a8a0c10d1725b7ddb",
+            "931883b5024446059db3a533bb4dd7b4e7f20ce02833f0807ed62f777916b8f7",
+            "17c84f852dcb8d7607e7ac707928f138b858c0cec179bdb7e63bf254d119f843",
+            "ef5bcfecfa8003fe306e509045bae4bb08608b60c677f462ac8ebcb7382e6fac",
+            "002a98c5afa6c0b1afb7ec07202a5c6ac788cc4a7e99101d330adeeb4b5099bf",
+            "d5e3ddfcc3630d6f5dd09e70d897ff60d043149d3bd6c0fc05d6d99d0b27eeed"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TossBall",
+      "prompt": "toss the ball into the bin",
+      "episode_length_s": 10,
+      "pilot_seed": 94000,
+      "train_seed": 104000,
+      "collection_root": "dataset/frameassembly_tossball_paired_retry_20261125",
+      "pilot": {
+        "episodes": 5,
+        "training_frames": 755,
+        "synchronized_camera_pairs_checked": 15,
+        "export_manifest_sha256": "53065aaffb8887d052d9f7be0b37f17dc1bf2ec9d9ad7d317b97b485ff995f8c"
+      },
+      "production": {
+        "episodes": 100,
+        "training_frames": 15150,
+        "synchronized_camera_pairs_checked": 300,
+        "export_manifest_sha256": "5b6e1355078bc49960347f9c48b4f6625de0fad2e1fa63c7b8557ba91130972d"
+      }
+    },
+    {
+      "name": "LemonHarvesting",
+      "prompt": "pick the lemon and place it in the container",
+      "episode_length_s": 30,
+      "pilot_seed": 95000,
+      "train_seed": 105000,
+      "collection_root": "dataset/paired9_20261124",
+      "pilot": {
+        "episodes": 5,
+        "training_frames": 2180,
+        "synchronized_camera_pairs_checked": 15,
+        "export_manifest_sha256": "2138044470ccced42e10597a0a5da1b8f2b634b797c1756781c301ced7346b91"
+      },
+      "production": {
+        "episodes": 100,
+        "training_frames": 43600,
+        "synchronized_camera_pairs_checked": 300,
+        "export_manifest_sha256": "1e6d3dec4a2e3ff8ddeabf1a0685bb9a7e7e11e6f82c2956cbd6b840f94c467c"
+      }
+    }
+  ]
+}

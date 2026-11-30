@@ -1,0 +1,95 @@
+{
+  "12000": {
+    "completed_trials": 6,
+    "successes": 4,
+    "tasks": {
+      "PressButton": {
+        "batches": [
+          {
+            "seed": 61000,
+            "trials": 2,
+            "successes": 2
+          }
+        ],
+        "successes": 2,
+        "trials": 2
+      },
+      "PushSlider": {
+        "batches": [
+          {
+            "seed": 62000,
+            "trials": 2,
+            "successes": 0
+          }
+        ],
+        "successes": 0,
+        "trials": 2
+      },
+      "PullLever": {
+        "batches": [
+          {
+            "seed": 63000,
+            "trials": 2,
+            "successes": 2
+          }
+        ],
+        "successes": 2,
+        "trials": 2
+      }
+    }
+  },
+  "19999": {
+    "completed_trials": 12,
+    "successes": 8,
+    "tasks": {
+      "PressButton": {
+        "batches": [
+          {
+            "seed": 61000,
+            "trials": 2,
+            "successes": 2
+          },
+          {
+            "seed": 61002,
+            "trials": 2,
+            "successes": 2
+          }
+        ],
+        "successes": 4,
+        "trials": 4
+      },
+      "PushSlider": {
+        "batches": [
+          {
+            "seed": 62000,
+            "trials": 2,
+            "successes": 0
+          },
+          {
+            "seed": 62002,
+            "trials": 2,
+            "successes": 0
+          }
+        ],
+        "successes": 0,
+        "trials": 4
+      },
+      "PullLever": {
+        "batches": [
+          {
+            "seed": 63000,
+            "trials": 2,
+            "successes": 2
+          },
+          {
+            "seed": 63002,
+            "trials": 2,
+            "successes": 2
+          }
+        ],
+        "successes": 4,
+        "trials": 4
+      }
+    }
+  }
+}

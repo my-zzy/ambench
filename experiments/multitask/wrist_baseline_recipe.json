@@ -1,0 +1,25 @@
+{
+  "tasks": [
+    "PressButton",
+    "PushSlider",
+    "PullLever"
+  ],
+  "mode": "fresh full-parameter fine-tuning from pi0_base",
+  "training_steps": 20000,
+  "batch_size": 32,
+  "fsdp_devices": 1,
+  "num_workers": 8,
+  "seed": 42,
+  "peak_lr": 2.5e-05,
+  "end_lr": 2.5e-06,
+  "warmup_steps": 100,
+  "save_interval": 1000,
+  "keep_period": 5000,
+  "normal_episodes_per_task": 100,
+  "normal_episodes_total": 300,
+  "training_frames": 81611,
+  "pilot_episodes_per_task": 4,
+  "policy_hz": 30,
+  "action_horizon": 30,
+  "n_action_steps_at_evaluation": 8
+}
